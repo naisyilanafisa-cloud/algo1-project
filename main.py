@@ -102,11 +102,57 @@ def konfirmasi(pesan):
 
 
 def input_wajib(pesan):
+    """Meminta input sampai pengguna mengisi nilai yang tidak kosong."""
     while True:
         nilai = input(pesan).strip()
         if nilai:
             return nilai
-        print("Input tidak boleh kosong.")
+        print("Input tidak boleh kosong. Silakan isi terlebih dahulu.")
+
+
+def input_nik(pesan="NIK (16 digit): "):
+    """NIK wajib diisi, hanya angka, dan harus tepat 16 digit."""
+    while True:
+        nik = input(pesan).strip()
+        if not nik:
+            print("NIK wajib diisi.")
+        elif not nik.isdigit():
+            print("NIK hanya boleh berisi angka, tidak boleh huruf atau simbol.")
+        elif len(nik) < 16:
+            print(f"NIK kurang {16 - len(nik)} digit. NIK harus tepat 16 digit.")
+        elif len(nik) > 16:
+            print("NIK terlalu panjang. NIK harus tepat 16 digit.")
+        else:
+            return nik
+
+
+def input_no_hp(pesan="No. HP (08xxxxxxxxxx): "):
+    """Nomor HP wajib diisi, angka saja, diawali 08, panjang 10-13 digit."""
+    while True:
+        no_hp = input(pesan).strip()
+        if not no_hp:
+            print("Nomor HP wajib diisi.")
+        elif not no_hp.isdigit():
+            print("Nomor HP hanya boleh berisi angka.")
+        elif not no_hp.startswith("08"):
+            print("Nomor HP harus diawali angka 08.")
+        elif not 10 <= len(no_hp) <= 13:
+            print("Nomor HP harus terdiri dari 10 sampai 13 digit.")
+        else:
+            return no_hp
+
+
+def input_nama(pesan="Nama lengkap: "):
+    """Nama wajib diisi dan hanya menerima huruf, spasi, titik, apostrof, dan strip."""
+    while True:
+        nama = input(pesan).strip()
+        if not nama:
+            print("Nama lengkap wajib diisi.")
+        elif not all(k.isalpha() or k.isspace() or k in ".-'"
+                     for k in nama):
+            print("Nama hanya boleh berisi huruf dan spasi (titik/strip boleh digunakan).")
+        else:
+            return nama.title()
 
 
 def input_angka(pesan, minimum=0):
@@ -171,7 +217,7 @@ def garis(lebar=72, karakter="─"):
 
 def judul_panel(judul, lebar=72):
     print("┌" + "─" * (lebar - 2) + "┐")
-    print("│" + judul.center(lebar - 2) + "│")
+    print("|" + judul.center(lebar - 2) + "│")
     print("└" + "─" * (lebar - 2) + "┘")
 
 def batas_tabel(lebar, kiri="├", tengah="┼", kanan="┤"):
@@ -188,19 +234,13 @@ def register_pelanggan():
     print("\n=== REGISTRASI PELANGGAN ===")
     users = baca_csv(FILE_USERS)
 
-    nik = input_wajib("NIK (16 digit)       : ")
-    nama = input_wajib("Nama lengkap         : ").title()
-    no_hp = input_wajib("No. HP (08xxxxxxxxxx): ")
+    nik = input_nik("NIK (16 digit)       : ")
+    nama = input_nama("Nama lengkap         : ")
+    no_hp = input_no_hp("No. HP (08xxxxxxxxxx): ")
     alamat = input_wajib("Alamat lengkap       : ")
     username = input_wajib("Username             : ").lower()
     password = input_wajib("Password             : ")
 
-    if not (nik.isdigit() and len(nik) == 16):
-        print("Gagal: NIK harus 16 digit angka.")
-        return
-    if not (no_hp.isdigit() and no_hp.startswith("08") and 10 <= len(no_hp) <= 13):
-        print("Gagal: nomor HP harus 10-13 digit dan diawali 08.")
-        return
     if any(u["nik"] == nik for u in users):
         print("Gagal: NIK sudah terdaftar.")
         return
@@ -237,7 +277,7 @@ def login():
     return None
 
 
-# ------------------------- Fitur Katalog Baju Adat -------------------------
+# ------------------------- Fitur Katalog Baju Adat ------------------------- #
 
 def tampilkan_katalog(data=None):
     katalog = data if data is not None else baca_csv(FILE_KATALOG)
@@ -247,7 +287,7 @@ def tampilkan_katalog(data=None):
     if not katalog:
         print("  Belum ada data katalog.")
         return
-    print("│" + "Kode".ljust(10) + "│" + "Nama Baju".ljust(30) + "│" + "Ukuran".ljust(10) + "│" + "Harga/Hari".rjust(17) + "│" + "Stok".rjust(8) + "│")
+    print("|" + "Kode".ljust(10) + "│" + "Nama Baju".ljust(30) + "│" + "Ukuran".ljust(10) + "│" + "Harga/Hari".rjust(17) + "│" + "Stok".rjust(8) + "│")
     batas_tabel(lebar)
     for b in katalog:
         print("│" + b["kode"][:10].ljust(10) + "│" + b["nama_baju"][:30].ljust(30) + "│" + b["ukuran"][:10].ljust(10) + "│" + format_rupiah(b["harga_sewa"]).rjust(17) + "│" + b["stok"].rjust(8) + "│")
@@ -366,19 +406,13 @@ def tampilkan_pelanggan(data=None):
 def tambah_pelanggan_admin():
     print("\n=== TAMBAH PELANGGAN ===")
     users = baca_csv(FILE_USERS)
-    nik = input_wajib("NIK (16 digit): ")
-    nama = input_wajib("Nama lengkap : ").title()
-    no_hp = input_wajib("No. HP       : ")
+    nik = input_nik("NIK (16 digit): ")
+    nama = input_nama("Nama lengkap : ")
+    no_hp = input_no_hp("No. HP       : ")
     alamat = input_wajib("Alamat       : ")
     username = input_wajib("Username     : ").lower()
     password = input_wajib("Password     : ")
 
-    if not (nik.isdigit() and len(nik) == 16):
-        print("NIK harus 16 digit angka.")
-        return
-    if not (no_hp.isdigit() and no_hp.startswith("08") and 10 <= len(no_hp) <= 13):
-        print("Nomor HP tidak valid.")
-        return
     if any(u["nik"] == nik or u["username"] == username for u in users):
         print("NIK atau username sudah terdaftar.")
         return
@@ -405,21 +439,30 @@ def ubah_pelanggan():
 
     print("Tekan Enter untuk mempertahankan data lama.")
     nama = input(f"Nama [{target['nama_lengkap']}]: ").strip()
-    nik = input(f"NIK [{target['nik']}]: ").strip()
-    hp = input(f"No. HP [{target['no_hp']}]: ").strip()
+
+    while True:
+        nik = input(f"NIK [{target['nik']}]: ").strip()
+        if not nik:
+            break
+        if not nik.isdigit() or len(nik) != 16:
+            print("NIK harus tepat 16 digit angka. Coba lagi.")
+            continue
+        if any(u["nik"] == nik and u["username"] != username for u in users):
+            print("NIK sudah digunakan pelanggan lain. Coba lagi.")
+            continue
+        break
+
+    while True:
+        hp = input(f"No. HP [{target['no_hp']}]: ").strip()
+        if not hp:
+            break
+        if not hp.isdigit() or not hp.startswith("08") or not 10 <= len(hp) <= 13:
+            print("Nomor HP harus 10-13 digit angka dan diawali 08. Coba lagi.")
+            continue
+        break
+
     alamat = input(f"Alamat [{target.get('alamat', '-')}]: ").strip()
     password = input("Password baru (kosongkan jika tetap): ").strip()
-
-    if nik and not (nik.isdigit() and len(nik) == 16):
-        print("NIK harus 16 digit.")
-        return
-    if hp and not (hp.isdigit() and hp.startswith("08") and 10 <= len(hp) <= 13):
-        print("Nomor HP tidak valid.")
-        return
-    if nik and any(u["nik"] == nik and u["username"] != username for u in users):
-        print("NIK sudah digunakan pelanggan lain.")
-        return
-
     if konfirmasi("Simpan perubahan pelanggan?"):
         if nama: target["nama_lengkap"] = nama.title()
         if nik: target["nik"] = nik
@@ -571,7 +614,17 @@ def buat_reservasi(user):
         "tanggal_pengembalian": ""
     })
     simpan_csv(FILE_TRANSAKSI, transaksi)
-    print(f"Reservasi berhasil dibuat. ID transaksi: {id_trx}")
+
+    # Baca ulang file untuk memastikan data benar-benar tersimpan.
+    transaksi_tersimpan = baca_csv(FILE_TRANSAKSI)
+    hasil_simpan = cari_data(transaksi_tersimpan, "id_transaksi", id_trx)
+
+    if hasil_simpan:
+        print(f"Reservasi berhasil dibuat. ID transaksi: {id_trx}")
+        print(f"Data transaksi tersimpan di: {Path(FILE_TRANSAKSI).resolve()}")
+    else:
+        print("Reservasi belum berhasil diverifikasi pada file transaksi.")
+        print(f"Periksa lokasi file: {Path(FILE_TRANSAKSI).resolve()}")
 
 
 # ------------------------- Fitur CRUD Transaksi -------------------------
@@ -1133,6 +1186,7 @@ def menu_pelanggan(user):
 
 def main():
     inisialisasi_file()
+    print(f"File data program berada di: {Path(FILE_USERS).resolve().parent}")
     while True:
         print()
         judul_panel("SISTEM PENYEWAAN BAJU ADAT", 60)
